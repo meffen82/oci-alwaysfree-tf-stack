@@ -112,6 +112,18 @@ resource "oci_core_instance" "this" {
     are_legacy_imds_endpoints_disabled = true
   }
 
+  lifecycle {
+    # is_pv_encryption_in_transit_enabled and create_vnic_details.assign_private_dns_record
+    # aren't read back by the OCI provider on import, which falsely forces replacement of an
+    # already-running instance. source_details.source_id is pinned so a newer image published
+    # after creation doesn't trigger a destructive OS swap on an existing instance either.
+    ignore_changes = [
+      is_pv_encryption_in_transit_enabled,
+      create_vnic_details[0].assign_private_dns_record,
+      source_details[0].source_id,
+    ]
+  }
+
   agent_config {
     is_management_disabled = false
     is_monitoring_disabled = false
