@@ -69,10 +69,11 @@ Terraform stack that provisions an Always Free ARM instance on Oracle Cloud, wit
 ```
 oci-alwaysfree-tf-stack/
 ├── main.tf                  # Provider, data sources, networking, compute
-├── variables.tf             # Input variables (2 required, 8 with defaults)
+├── variables.tf             # Input variables (2 required, 9 with defaults)
 ├── outputs.tf               # IPs, OCIDs for downstream use
 ├── terraform.tfvars.example # Copy to terraform.tfvars and fill in
 ├── preflight.sh             # Pre-deploy validation (OCI auth, keys, config)
+├── tests/                   # terraform test + Bats preflight suites
 └── .gitignore               # Ignores tfstate, .terraform/, and tfvars
 ```
 
@@ -92,7 +93,7 @@ Only `compartment_id` and `region` are required. Everything else has sensible de
 | `name_prefix` | `string` | `"oci-arm"` | Prefix for resource display names and DNS labels |
 | `ocpus` | `number` | `2` | ARM OCPUs (Always Free max: 2 total) |
 | `memory_in_gbs` | `number` | `12` | Memory in GB (Always Free max: 12 total) |
-| `boot_volume_size_in_gbs` | `number` | `50` | Boot volume in GB (Always Free max: 200 total) |
+| `boot_volume_size_in_gbs` | `number` | `50` | Boot volume in GB (OCI minimum 50; Always Free max: 200 total) |
 | `assign_public_ip` | `bool` | `true` | Keep a public IP for outbound Internet access through the Internet Gateway |
 | `bootstrap_ssh_cidr` | `string` | `null` | Temporary workstation IPv4 `/32` allowed to reach public SSH; null allows no public SSH |
 
