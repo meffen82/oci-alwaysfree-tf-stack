@@ -84,3 +84,27 @@ variable "bootstrap_ssh_cidr" {
     error_message = "bootstrap_ssh_cidr must be null or one IPv4 address with a /32 prefix."
   }
 }
+
+variable "public_tcp_ports" {
+  description = "TCP ports reachable from any IPv4 address; empty opens none"
+  type        = set(number)
+  default     = []
+  nullable    = false
+
+  validation {
+    condition     = alltrue([for port in var.public_tcp_ports : port >= 1 && port <= 65535 && floor(port) == port])
+    error_message = "public_tcp_ports must contain only whole port numbers between 1 and 65535."
+  }
+}
+
+variable "public_udp_ports" {
+  description = "UDP ports reachable from any IPv4 address, in addition to Tailscale (41641)"
+  type        = set(number)
+  default     = []
+  nullable    = false
+
+  validation {
+    condition     = alltrue([for port in var.public_udp_ports : port >= 1 && port <= 65535 && floor(port) == port])
+    error_message = "public_udp_ports must contain only whole port numbers between 1 and 65535."
+  }
+}

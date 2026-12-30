@@ -69,7 +69,7 @@ Terraform stack that provisions an Always Free ARM instance on Oracle Cloud, wit
 ```
 oci-alwaysfree-tf-stack/
 ├── main.tf                  # Provider, data sources, networking, compute
-├── variables.tf             # Input variables (2 required, 9 with defaults)
+├── variables.tf             # Input variables (2 required, 11 with defaults)
 ├── outputs.tf               # IPs, OCIDs for downstream use
 ├── terraform.tfvars.example # Copy to terraform.tfvars and fill in
 ├── preflight.sh             # Pre-deploy validation (OCI auth, keys, config)
@@ -95,7 +95,9 @@ Only `compartment_id` and `region` are required. Everything else has sensible de
 | `memory_in_gbs` | `number` | `12` | Memory in GB (Always Free max: 12 total) |
 | `boot_volume_size_in_gbs` | `number` | `50` | Boot volume in GB (OCI minimum 50; Always Free max: 200 total) |
 | `assign_public_ip` | `bool` | `true` | Keep a public IP for outbound Internet access through the Internet Gateway |
-| `bootstrap_ssh_cidr` | `string` | `null` | Temporary workstation IPv4 `/32` allowed to reach public SSH; null allows no public SSH |
+| `bootstrap_ssh_cidr` | `string` | `null` | Temporary workstation IPv4 `/32` allowed to reach public SSH; null allows no public SSH through this variable |
+| `public_tcp_ports` | `set(number)` | `[]` | TCP ports open to any IPv4 address (e.g., `[22, 80, 443]`) |
+| `public_udp_ports` | `set(number)` | `[]` | UDP ports open to any IPv4 address, in addition to Tailscale (41641) |
 
 ---
 
@@ -116,6 +118,17 @@ outbound traffic:
 terraform apply
 terraform output -json bootstrap_ssh_access
 ```
+
+The stack manages the VCN's default security list, so `terraform apply` replaces
+any rules added there by hand. To keep services such as SSH or a web server
+public, list their ports in `terraform.tfvars`:
+
+```hcl
+public_tcp_ports = [22, 80, 443]
+public_udp_ports = [5520]
+```
+
+Including `22` opens SSH to the whole Internet, regardless of `bootstrap_ssh_cidr`.
 
 ---
 

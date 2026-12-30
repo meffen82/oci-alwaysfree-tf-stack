@@ -17,3 +17,5 @@ region = "us-chicago-1"
 # boot_volume_size_in_gbs   = 50
 # assign_public_ip          = true
 # bootstrap_ssh_cidr        = "198.51.100.42/32" # Temporary; remove or set null after Tailscale handoff
+# public_tcp_ports          = [80, 443] # Open to any IPv4 address; add 22 only if SSH must be public
+# public_udp_ports          = [5520] # Open to any IPv4 address, in addition to Tailscale

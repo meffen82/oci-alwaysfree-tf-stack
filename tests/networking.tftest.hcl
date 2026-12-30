@@ -18,6 +18,11 @@ variables {
   compartment_id = "ocid1.tenancy.oc1..example"
   region         = "us-chicago-1"
   ssh_public_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITest hermes-test"
+
+  # Pinned so a local terraform.tfvars cannot change the expected rules.
+  bootstrap_ssh_cidr = null
+  public_tcp_ports   = []
+  public_udp_ports   = []
 }
 
 run "closed_bootstrap_access" {
@@ -130,4 +135,76 @@ run "rejects_boot_volume_below_oci_minimum" {
   }
 
   expect_failures = [var.boot_volume_size_in_gbs]
+}
+
+run "opens_public_tcp_ports" {
+  command = plan
+
+  variables {
+    public_tcp_ports = [22, 80, 443]
+  }
+
+  assert {
+    condition = toset([
+      for rule in oci_core_default_security_list.this.ingress_security_rules :
+      "${rule.source}:${one(rule.tcp_options).min}-${one(rule.tcp_options).max}" if rule.protocol == "6"
+    ]) == toset(["0.0.0.0/0:22-22", "0.0.0.0/0:80-80", "0.0.0.0/0:443-443"])
+    error_message = "Each public TCP port must create exactly one single-port public ingress rule."
+  }
+
+  assert {
+    condition     = output.public_tcp_ports == toset([22, 80, 443])
+    error_message = "The public_tcp_ports output must report the open ports."
+  }
+}
+
+run "rejects_out_of_range_port" {
+  command = plan
+
+  variables {
+    public_tcp_ports = [65536]
+  }
+
+  expect_failures = [var.public_tcp_ports]
+}
+
+run "rejects_fractional_port" {
+  command = plan
+
+  variables {
+    public_tcp_ports = [22.5]
+  }
+
+  expect_failures = [var.public_tcp_ports]
+}
+
+run "opens_public_udp_ports" {
+  command = plan
+
+  variables {
+    public_udp_ports = [5520, 24454]
+  }
+
+  assert {
+    condition = toset([
+      for rule in oci_core_default_security_list.this.ingress_security_rules :
+      "${rule.source}:${one(rule.udp_options).min}-${one(rule.udp_options).max}" if rule.protocol == "17"
+    ]) == toset(["0.0.0.0/0:41641-41641", "0.0.0.0/0:5520-5520", "0.0.0.0/0:24454-24454"])
+    error_message = "Each public UDP port must create one single-port rule alongside the Tailscale rule."
+  }
+
+  assert {
+    condition     = length([for rule in oci_core_default_security_list.this.ingress_security_rules : rule if rule.protocol == "6"]) == 0
+    error_message = "Public UDP ports must not open any TCP port."
+  }
+}
+
+run "rejects_out_of_range_udp_port" {
+  command = plan
+
+  variables {
+    public_udp_ports = [0]
+  }
+
+  expect_failures = [var.public_udp_ports]
 }

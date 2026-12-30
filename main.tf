@@ -128,6 +128,40 @@ resource "oci_core_default_security_list" "this" {
       }
     }
   }
+
+  dynamic "ingress_security_rules" {
+    for_each = var.public_tcp_ports
+
+    content {
+      source      = "0.0.0.0/0"
+      source_type = "CIDR_BLOCK"
+      protocol    = "6"
+      stateless   = false
+      description = "Public TCP port ${ingress_security_rules.value}"
+
+      tcp_options {
+        min = ingress_security_rules.value
+        max = ingress_security_rules.value
+      }
+    }
+  }
+
+  dynamic "ingress_security_rules" {
+    for_each = var.public_udp_ports
+
+    content {
+      source      = "0.0.0.0/0"
+      source_type = "CIDR_BLOCK"
+      protocol    = "17"
+      stateless   = false
+      description = "Public UDP port ${ingress_security_rules.value}"
+
+      udp_options {
+        min = ingress_security_rules.value
+        max = ingress_security_rules.value
+      }
+    }
+  }
 }
 
 resource "oci_core_subnet" "this" {

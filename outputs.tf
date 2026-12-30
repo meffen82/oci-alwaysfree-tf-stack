@@ -39,3 +39,13 @@ output "bootstrap_ssh_access" {
     cidr    = var.bootstrap_ssh_cidr
   }
 }
+
+output "public_tcp_ports" {
+  description = "TCP ports open to any IPv4 address"
+  value       = var.public_tcp_ports
+}
+
+output "public_udp_ports" {
+  description = "UDP ports open to any IPv4 address, in addition to Tailscale (41641)"
+  value       = var.public_udp_ports
+}
