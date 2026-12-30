@@ -11,6 +11,9 @@
 terraform.tfvars
 *.auto.tfvars
 
+# Per-server settings and state (see server.sh)
+/servers/
+
 # Crash logs
 crash.log
 crash.*.log

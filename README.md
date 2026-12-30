@@ -64,15 +64,53 @@ Terraform stack that provisions an Always Free ARM instance on Oracle Cloud, wit
 
 ---
 
+## Managing Several Servers
+
+`server.sh` runs several servers from one checkout, for example one per OCI
+account. Each server keeps its settings and state in `servers/<name>/`, which
+Git ignores. Back up that folder: losing the state means Terraform no longer
+knows the server.
+
+1. Add the account's API key to `~/.oci/config` as its own profile:
+   ```ini
+   [alice]
+   user=ocid1.user.oc1..aaaa...
+   fingerprint=...
+   tenancy=ocid1.tenancy.oc1..aaaa...
+   region=eu-frankfurt-1
+   key_file=~/.oci/alice.pem
+   ```
+
+2. Create the settings and edit `servers/alice/terraform.tfvars`. The new file
+   already selects the profile with the same name:
+   ```bash
+   ./server.sh new alice
+   ```
+
+3. Deploy:
+   ```bash
+   ./server.sh alice init
+   ./server.sh alice plan
+   ./server.sh alice apply
+   ./server.sh alice output
+   ```
+
+To move an existing single-server setup, create `servers/<name>/` and move
+`terraform.tfvars`, `terraform.tfstate` and `terraform.tfstate.backup` into it.
+`preflight.sh` checks only the single-server setup in the project root.
+
+---
+
 ## File Structure
 
 ```
 oci-alwaysfree-tf-stack/
 ├── main.tf                  # Provider, data sources, networking, compute
-├── variables.tf             # Input variables (2 required, 11 with defaults)
+├── variables.tf             # Input variables (2 required, 12 with defaults)
 ├── outputs.tf               # IPs, OCIDs for downstream use
 ├── terraform.tfvars.example # Copy to terraform.tfvars and fill in
 ├── preflight.sh             # Pre-deploy validation (OCI auth, keys, config)
+├── server.sh                # Manages several servers, one folder each under servers/
 ├── tests/                   # terraform test + Bats preflight suites
 └── .gitignore               # Ignores tfstate, .terraform/, and tfvars
 ```
@@ -98,6 +136,7 @@ Only `compartment_id` and `region` are required. Everything else has sensible de
 | `bootstrap_ssh_cidr` | `string` | `null` | Temporary workstation IPv4 `/32` allowed to reach public SSH; null allows no public SSH through this variable |
 | `public_tcp_ports` | `set(number)` | `[]` | TCP ports open to any IPv4 address (e.g., `[22, 80, 443]`) |
 | `public_udp_ports` | `set(number)` | `[]` | UDP ports open to any IPv4 address, in addition to Tailscale (41641) |
+| `oci_profile` | `string` | `null` | Profile in `~/.oci/config` to authenticate with; null uses the provider default |
 
 ---
 

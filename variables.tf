@@ -108,3 +108,9 @@ variable "public_udp_ports" {
     error_message = "public_udp_ports must contain only whole port numbers between 1 and 65535."
   }
 }
+
+variable "oci_profile" {
+  description = "Profile in ~/.oci/config to authenticate with; null uses the provider default"
+  type        = string
+  default     = null
+}
