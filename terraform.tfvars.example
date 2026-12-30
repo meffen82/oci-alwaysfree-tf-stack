@@ -20,3 +20,4 @@ region = "us-chicago-1"
 # public_tcp_ports          = [80, 443] # Open to any IPv4 address; add 22 only if SSH must be public
 # public_udp_ports          = [5520] # Open to any IPv4 address, in addition to Tailscale
 # ubuntu_version            = "24.04" # Applies only when the instance is created
+# dns_prefix                = "ociarm" # Keep the old value when renaming an existing server

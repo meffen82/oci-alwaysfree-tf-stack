@@ -34,7 +34,7 @@ locals {
   availability_domain = data.oci_identity_availability_domains.ads.availability_domains[var.availability_domain_index].name
   image_id            = data.oci_core_images.ubuntu.images[0].id
   ssh_public_key      = var.ssh_public_key != null ? var.ssh_public_key : file(pathexpand(var.ssh_public_key_path))
-  dns_prefix          = replace(lower(var.name_prefix), "/[^a-z0-9]/", "")
+  dns_prefix          = var.dns_prefix != null ? var.dns_prefix : replace(lower(var.name_prefix), "/[^a-z0-9]/", "")
 }
 
 # --- Networking ---

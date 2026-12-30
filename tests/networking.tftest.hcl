@@ -231,3 +231,27 @@ run "rejects_point_release_ubuntu_version" {
 
   expect_failures = [var.ubuntu_version]
 }
+
+run "rename_can_keep_dns_labels" {
+  command = plan
+
+  variables {
+    name_prefix = "renamed"
+    dns_prefix  = "ociarm"
+  }
+
+  assert {
+    condition     = oci_core_instance.this.display_name == "renamed" && oci_core_vcn.this.dns_label == "ociarmvcn" && oci_core_subnet.this.dns_label == "ociarmsub"
+    error_message = "A set dns_prefix must keep the DNS labels independent of name_prefix."
+  }
+}
+
+run "rejects_invalid_dns_prefix" {
+  command = plan
+
+  variables {
+    dns_prefix = "oci-arm"
+  }
+
+  expect_failures = [var.dns_prefix]
+}

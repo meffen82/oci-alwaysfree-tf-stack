@@ -125,3 +125,14 @@ variable "ubuntu_version" {
     error_message = "ubuntu_version must be a release such as 24.04 or 26.04."
   }
 }
+
+variable "dns_prefix" {
+  description = "Prefix for the VCN and subnet DNS labels; null derives it from name_prefix. Changing the labels recreates the network and the instance."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.dns_prefix == null || can(regex("^[a-z][a-z0-9]{0,11}$", var.dns_prefix))
+    error_message = "dns_prefix must be null or 1 to 12 lowercase letters and digits, starting with a letter."
+  }
+}

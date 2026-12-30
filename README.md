@@ -106,7 +106,7 @@ To move an existing single-server setup, create `servers/<name>/` and move
 ```
 oci-alwaysfree-tf-stack/
 ├── main.tf                  # Provider, data sources, networking, compute
-├── variables.tf             # Input variables (2 required, 13 with defaults)
+├── variables.tf             # Input variables (2 required, 14 with defaults)
 ├── outputs.tf               # IPs, OCIDs for downstream use
 ├── terraform.tfvars.example # Copy to terraform.tfvars and fill in
 ├── preflight.sh             # Pre-deploy validation (OCI auth, keys, config)
@@ -138,6 +138,9 @@ Only `compartment_id` and `region` are required. Everything else has sensible de
 | `public_udp_ports` | `set(number)` | `[]` | UDP ports open to any IPv4 address, in addition to Tailscale (41641) |
 | `oci_profile` | `string` | `null` | Profile in `~/.oci/config` to authenticate with; null uses the provider default |
 | `ubuntu_version` | `string` | `"24.04"` | Ubuntu release for new instances (e.g., `26.04`); existing instances keep their installed system |
+| `dns_prefix` | `string` | `null` | Prefix for the DNS labels; null derives it from `name_prefix` |
+
+**Renaming an existing server:** changing `name_prefix` alone also changes the DNS labels, which makes Terraform delete and recreate the network and the instance. Set `dns_prefix` to the old prefix without hyphens (e.g., `ociarm` for `oci-arm`) to change only the display names.
 
 ---
 
