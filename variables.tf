@@ -114,3 +114,14 @@ variable "oci_profile" {
   type        = string
   default     = null
 }
+
+variable "ubuntu_version" {
+  description = "Ubuntu release for new instances; existing instances keep their installed system"
+  type        = string
+  default     = "24.04"
+
+  validation {
+    condition     = can(regex("^[0-9]{2}\\.[0-9]{2}$", var.ubuntu_version))
+    error_message = "ubuntu_version must be a release such as 24.04 or 26.04."
+  }
+}

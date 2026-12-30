@@ -19,3 +19,4 @@ region = "us-chicago-1"
 # bootstrap_ssh_cidr        = "198.51.100.42/32" # Temporary; remove or set null after Tailscale handoff
 # public_tcp_ports          = [80, 443] # Open to any IPv4 address; add 22 only if SSH must be public
 # public_udp_ports          = [5520] # Open to any IPv4 address, in addition to Tailscale
+# ubuntu_version            = "24.04" # Applies only when the instance is created

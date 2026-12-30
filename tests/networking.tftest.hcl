@@ -208,3 +208,26 @@ run "rejects_out_of_range_udp_port" {
 
   expect_failures = [var.public_udp_ports]
 }
+
+run "uses_selected_ubuntu_version" {
+  command = plan
+
+  variables {
+    ubuntu_version = "26.04"
+  }
+
+  assert {
+    condition     = data.oci_core_images.ubuntu.operating_system_version == "26.04"
+    error_message = "The image lookup must use the selected Ubuntu release."
+  }
+}
+
+run "rejects_point_release_ubuntu_version" {
+  command = plan
+
+  variables {
+    ubuntu_version = "26.04.1"
+  }
+
+  expect_failures = [var.ubuntu_version]
+}
